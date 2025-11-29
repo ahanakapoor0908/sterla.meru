@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sterla</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f9ff;
+        margin: 0;
+        padding: 0;
+        color: #003366;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 70px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 { text-align: center; }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #bcd3f5;
+        border-radius: 10px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #0066ff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    button:hover { background: #004dcc; }
+
+    #dashboard { display: none; }
+    textarea {
+        width: 100%;
+        height: 130px;
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #bcd3f5;
+    }
+
+    .tool-box {
+        margin-top: 25px;
+        padding: 20px;
+        border-radius: 10px;
+        background: #e9f1ff;
+    }
+</style>
+
+<script>
+
+
+/* SIMPLE LOGIN */
+function login() {
+    let email = document.getElementById("email").value;
+    let pass = document.getElementById("password").value;
+
+    if (email.length >= 3 && pass.length >= 3) {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+    } else {
+        alert("Enter correct email and password");
+    }
+}
+
+/* AI REQUEST */
+async function askAI(prompt) {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + OPENAI_KEY
+        },
+        body: JSON.stringify({
+            model: "gpt-4.1-mini",
+            messages: [{ role: "user", content: prompt }]
+        })
+    });
+
+    let data = await response.json();
+    return data.choices[0].message.content;
+}
+
+/* CHATBOT */
+async function sendChat() {
+    let q = document.getElementById("chatInput").value;
+    document.getElementById("chatOutput").value = "Thinking...";
+    let ans = await askAI(q);
+    document.getElementById("chatOutput").value = ans;
+}
+
+/* WORKSHEET GENERATOR */
+async function generateWorksheet() {
+    let topic = document.getElementById("worksheetTopic").value;
+    document.getElementById("worksheetOut").value = "Generating...";
+    let ans = await askAI("Create a worksheet with answers on: " + topic);
+    document.getElementById("worksheetOut").value = ans;
+}
+
+/* QUIZ GENERATOR */
+async function generateQuiz() {
+    let topic = document.getElementById("quizTopic").value;
+    document.getElementById("quizOut").value = "Generating quiz...";
+    let ans = await askAI("Create a 10-question MCQ quiz with answers on: " + topic);
+    document.getElementById("quizOut").value = ans;
+}
+
+/* MIND MAP */
+async function makeMindmap() {
+    let topic = document.getElementById("mindTopic").value;
+    document.getElementById("mindOut").value = "Creating mind map...";
+    let ans = await askAI("Create a text-based mind map for: " + topic);
+    document.getElementById("mindOut").value = ans;
+}
+</script>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+    <h2>Sterla Login</h2>
+    <input id="email" type="text" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container" id="dashboard">
+    <h2>Sterla Dashboard</h2>
+
+    <!-- CHATBOT -->
+    <div class="tool-box">
+        <h3>AI Chatbot</h3>
+        <textarea id="chatInput" placeholder="Ask anything..."></textarea>
+        <button onclick="sendChat()">Send</button>
+        <textarea id="chatOutput" placeholder="Response will appear here..."></textarea>
+    </div>
+
+    <!-- WORKSHEET -->
+    <div class="tool-box">
+        <h3>Worksheet Generator</h3>
+        <input id="worksheetTopic" type="text" placeholder="Enter topic">
+        <button onclick="generateWorksheet()">Generate Worksheet</button>
+        <textarea id="worksheetOut"></textarea>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="tool-box">
+        <h3>Quiz Generator</h3>
+        <input id="quizTopic" type="text" placeholder="Enter topic">
+        <button onclick="generateQuiz()">Generate Quiz</button>
+        <textarea id="quizOut"></textarea>
+    </div>
+
+    <!-- MIND MAP -->
+    <div class="tool-box">
+        <h3>Mind Map Generator</h3>
+        <input id="mindTopic" type="text" placeholder="Enter topic">
+        <button onclick="makeMindmap()">Create Mind Map</button>
+        <textarea id="mindOut"></textarea>
+    </div>
+</div>
+
+</body>
+</html>
